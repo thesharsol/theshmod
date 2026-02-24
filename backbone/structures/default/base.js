@@ -1,5 +1,5 @@
 import { hasOwnProperties, spaceWords } from "../../helpers/helper.js";
-import { lang } from "../../language/en.js";
+import { getLang } from "../../language/lang.js";
 
 /* 
 @name:Base
@@ -17,17 +17,17 @@ export class Base{
     */
     constructor(base = {}){
         if (this.constructor === Base) {
-            throw(spaceWords(["Base",lang.errors.abstractError],1))
+            throw(spaceWords(["Base",getLang().errors.abstractError],1))
         }else{
             if (typeof(base)=="object") {
                 if (hasOwnProperties(base,["name","type"])) {
                     this.name = base.name;
                     this.type = base.type;
                 }else{
-                    throw(spaceWords([lang.errors.missProperty,"name or type"],1));
+                    throw(spaceWords([getLang().errors.missProperty,"name or type"],1));
                 }
             }else{
-                throw(spaceWords([lang.errors.typeError,lang.labels.object],1));
+                throw(spaceWords([getLang().errors.typeError,getLang().labels.object],1));
             }
         }
 

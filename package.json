@@ -1,0 +1,27 @@
+{
+  "name": "theshmod",
+  "version": "1.0.0",
+  "description": "JavaScript library for UML diagrams and genealogical graphs on HTML5 Canvas",
+  "type": "module",
+  "main": "index.js",
+  "module": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "backbone/",
+    "index.js",
+    "architecture.png"
+  ],
+  "keywords": [
+    "uml",
+    "diagram",
+    "canvas",
+    "genealogy",
+    "graph",
+    "javascript",
+    "html5"
+  ],
+  "author": "BEBE EPEE Ivan Sampi",
+  "license": "ISC"
+}

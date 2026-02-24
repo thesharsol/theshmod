@@ -1,0 +1,232 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#4a90d9', 'primaryTextColor': '#fff', 'primaryBorderColor': '#2c5f9e', 'lineColor': '#555', 'secondaryColor': '#f0ad4e', 'tertiaryColor': '#e8f5e9', 'fontSize': '14px'}}}%%
+
+classDiagram
+    direction TB
+
+    %% ===== DATA MODEL LAYER =====
+
+    class Base {
+        <<abstract>>
+        -#name : string
+        -#type : string
+        +get name() string
+        +set name(name)
+        +get type() string
+        +set type(type)
+    }
+
+    class AfterBase {
+        <<abstract>>
+        -#elements : array
+        -#selectedElement : int
+        +get elements() array
+        +set element(el)
+        +getElement(index) object
+        +get selectedElement() object
+        +set selectedElement(index)
+        +addElement(el)
+    }
+
+    class Property {
+        -#value : any
+        -#visibility : string
+        -#params : array
+        +get value() any
+        +get visibility() string
+        +get params() array
+    }
+
+    class jsmObject {
+        -#properties : object
+        +get properties() object
+        +set property(prop)
+        +addProperty(obj, list)
+        +getProperty(name) object
+        +getPropertyValue(name) any
+        +hasProperty(name) bool
+    }
+
+    class Link {
+        +get connectedObjects() object
+        +set connectedObject(id)
+        +getConnectedObject(key) object
+        +get cardinalities() object
+        +getCardinality(key) object
+    }
+
+    class Workspace {
+        +addProject(proj)
+        +get selectedProject() Project
+        +get projects() array
+    }
+
+    class Project {
+        +addModel(model)
+        +get selectedModel() Model
+        +get models() array
+    }
+
+    class Model {
+        +addObject(obj)
+        +get selectedObject() object
+        +get objects() array
+    }
+
+    class JsmClass {
+        +get attributes() object
+        +get methods() object
+        +get visibility() string
+        +getAttribute(name) object
+        +getMethod(name) object
+    }
+
+    class JsmActor {
+    }
+
+    class JsmEllipse {
+    }
+
+    class jsmBinaryLink {
+    }
+
+    class jsmNamedCircle {
+    }
+
+    class jsmNamedSquare {
+    }
+
+    %% ===== RENDERING LAYER =====
+
+    class Drawer {
+        -#canvas : HTMLCanvasElement
+        -#ctx : CanvasRenderingContext2D
+        -#objects : array
+        -#linkBuilder : array
+        +constructor(canvasElement)
+        +init()
+        +identify_element(e) object
+        +move(e)
+        +redraw(e)
+        +enableLinkBuilder()
+        +disableLinkBuilder()
+        +drawAndSave(action, params)
+        +textWidth(text) number
+    }
+
+    class D_object {
+        <<abstract>>
+        -#configuration : object
+        -#objectReference : int
+        +get configuration() object
+        +get drawer() Drawer
+        +setup()
+        +redraw()
+        +configure(config)
+        +drawAndSave(a, p)
+    }
+
+    class JdClass {
+        +init(structure, redraw)
+        +header()
+        +body()
+        +footer()
+        +defineWidth()
+        +visibility(vis) string
+        +params(el) string
+    }
+
+    class JdActor {
+        +init(structure, redraw)
+        +configureActor()
+        +drawActorAndText()
+    }
+
+    class JdEllipse {
+        +init(structure, redraw)
+        +configureEllipse()
+        +drawEllipseAndText()
+    }
+
+    class Jd_Binary_Link {
+        +init(structure, redraw)
+        +drawLink()
+    }
+
+    class Jd_Top_Binary_Link {
+        +drawLink()
+    }
+
+    class JdNamedCircle {
+        +init(structure, redraw)
+        +configureEllipse()
+        +drawEllipseAndText()
+    }
+
+    class JdNamedSquare {
+        +init(structure, redraw)
+        +configureEllipse()
+        +drawRectAndText()
+    }
+
+    class Genograph {
+        -#tree : array
+        -#configuration : object
+        -#objectsReferences : object
+        +sort()
+        +configure()
+        +draw()
+        +drawMember(member, pos)
+        +drawLinks()
+        +getFromId(data, id) object
+    }
+
+    %% ===== INHERITANCE =====
+
+    Base <|-- AfterBase
+    Base <|-- Property
+    Base <|-- jsmObject
+    Base <|-- Genograph
+
+    AfterBase <|-- Workspace
+    AfterBase <|-- Project
+    AfterBase <|-- Model
+
+    jsmObject <|-- JsmClass
+    jsmObject <|-- JsmActor
+    jsmObject <|-- JsmEllipse
+    jsmObject <|-- jsmNamedCircle
+    jsmObject <|-- jsmNamedSquare
+    jsmObject <|-- Link
+
+    Link <|-- jsmBinaryLink
+
+    D_object <|-- JdClass
+    D_object <|-- JdActor
+    D_object <|-- JdEllipse
+    D_object <|-- Jd_Binary_Link
+    D_object <|-- JdNamedCircle
+    D_object <|-- JdNamedSquare
+
+    Jd_Binary_Link <|-- Jd_Top_Binary_Link
+
+    %% ===== COMPOSITION =====
+
+    Workspace "1" *-- "0..*" Project : contains
+    Project "1" *-- "0..*" Model : contains
+    Model "1" *-- "0..*" jsmObject : contains
+
+    Drawer "1" *-- "0..*" D_object : manages
+
+    %% ===== USAGE =====
+
+    JdClass ..> JsmClass : creates
+    JdActor ..> JsmActor : creates
+    JdEllipse ..> JsmEllipse : creates
+    Jd_Binary_Link ..> jsmBinaryLink : creates
+    JdNamedCircle ..> jsmNamedCircle : creates
+    JdNamedSquare ..> jsmNamedSquare : creates
+
+    D_object ..> Drawer : uses
+    Genograph ..> JdNamedCircle : draws with
+    Genograph ..> JdNamedSquare : draws with
+    Genograph ..> Jd_Top_Binary_Link : draws with

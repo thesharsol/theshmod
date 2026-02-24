@@ -1,35 +1,195 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>welcome to the js model application</title>
-    <script id="script" src="backbone/config/config.js"></script>
-    <!-- <script id="script" src="backbone/loader.js"></script> -->
+    <title>theshmod - test</title>
+    <style>
+      body {
+        margin: 0;
+        background-color: #2c2c2c;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: sans-serif;
+        color: #eee;
+      }
+      h1 { margin: 20px 0 10px; font-size: 1.4em; }
+      canvas {
+        background-color: #fff;
+        border: 1px solid #555;
+        margin-bottom: 20px;
+      }
+      .controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+      button {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9em;
+        background: #4a90d9;
+        color: white;
+      }
+      button:hover { background: #357abd; }
+      #log {
+        width: 800px;
+        max-height: 150px;
+        overflow-y: auto;
+        background: #1a1a1a;
+        padding: 10px;
+        font-family: monospace;
+        font-size: 0.8em;
+        border-radius: 4px;
+        color: #0f0;
+      }
+    </style>
   </head>
-  <body style="background-color: #dfdfdf;height: 100vh;">
-    <canvas id="drawingSpace" height="" width="600px" style="border: 1px solid silver"></canvas>
-    <button onclick="testEllipse();">run test ellipse</button>
-    <button onclick="testClass();">run test Class</button>
-    <button onclick="testActor();">run test actor</button>
-    <button onclick="enableLinkBuilder();">enable <b>linkBuilder</b></button>
-    <button onclick="dispatch()" id="test">test</button>
-    <script id="script" src="test.js" type="module"></script>
+  <body>
+    <h1>theshmod - Test</h1>
+    <div class="controls">
+      <button id="btnClass">Add Class</button>
+      <button id="btnActor">Add Actor</button>
+      <button id="btnEllipse">Add Ellipse</button>
+      <button id="btnCircle">Add Named Circle</button>
+      <button id="btnSquare">Add Named Square</button>
+      <button id="btnGenograph">Draw Genograph</button>
+    </div>
+    <canvas id="drawingSpace" width="820" height="500"></canvas>
+    <div id="log"></div>
 
-    <script>
-      let drawingSpace = document.getElementById("drawingSpace");
-      drawingSpace.setAttribute("height",window.innerHeight);
-      drawingSpace.setAttribute("width",window.innerWidth);
-      /* const event = new Event("test",{detail:document.getElementById("test")});
-      function dispatch(){
-        document.getElementById("test").dispatchEvent(event);
+    <script type="module">
+      import {
+        jsmSpace,
+        initDrawer,
+        JdClass,
+        JdActor,
+        JdEllipse,
+        JdNamedCircle,
+        JdNamedSquare,
+        Genograph,
+        setLanguage,
+      } from "./index.js";
+
+      const logEl = document.getElementById("log");
+      function log(msg) {
+        const line = document.createElement("div");
+        line.textContent = "> " + msg;
+        logEl.appendChild(line);
+        logEl.scrollTop = logEl.scrollHeight;
       }
 
-      document.getElementById("test").addEventListener("test",function(e){
-        console.log(e);
-      }) */
-      
+      // Init
+      setLanguage("en");
+      const canvas = document.getElementById("drawingSpace");
+      const drawer = initDrawer(canvas);
+      log("Drawer initialized on canvas " + canvas.width + "x" + canvas.height);
+
+      // Setup workspace
+      jsmSpace.addProject({ name: "test-project", type: "uml" });
+      jsmSpace.selectedProject.addModel({ name: "test-model", type: "uml" });
+      log("Workspace ready: project + model created");
+
+      let nextX = 20;
+
+      // --- UML Class ---
+      document.getElementById("btnClass").addEventListener("click", () => {
+        const cl = new JdClass();
+        cl.configuration.position.x = nextX;
+        cl.configuration.position.y = 30;
+        cl.configuration.fillColor = "#efefef";
+        cl.init({
+          name: "Person",
+          type: "class",
+          attributes: {
+            name: { name: "name", type: "string", value: "", visibility: "public" },
+            age: { name: "age", type: "int", value: "0", visibility: "private" },
+          },
+          methods: {
+            greet: {
+              name: "greet",
+              type: "string",
+              value: "",
+              visibility: "public",
+              params: {
+                msg: { name: "msg", type: "string", value: "" },
+              },
+            },
+          },
+        });
+        nextX += 200;
+        log("Class 'Person' added");
+      });
+
+      // --- Actor ---
+      document.getElementById("btnActor").addEventListener("click", () => {
+        const actor = new JdActor();
+        actor.configuration.position.x = nextX;
+        actor.configuration.position.y = 30;
+        actor.init({ name: "User", type: "actor" });
+        nextX += 120;
+        log("Actor 'User' added");
+      });
+
+      // --- Ellipse (Use Case) ---
+      document.getElementById("btnEllipse").addEventListener("click", () => {
+        const el = new JdEllipse();
+        el.configuration.position.x = nextX;
+        el.configuration.position.y = 30;
+        el.configuration.fontSize = 16;
+        el.init({ name: "Login", type: "usecase" });
+        nextX += 180;
+        log("Ellipse 'Login' added");
+      });
+
+      // --- Named Circle ---
+      document.getElementById("btnCircle").addEventListener("click", () => {
+        const nc = new JdNamedCircle();
+        nc.configuration.position.x = nextX;
+        nc.configuration.position.y = 30;
+        nc.configuration.ray.x = 25;
+        nc.configuration.ray.y = 25;
+        nc.init({ name: "S1", type: "state" });
+        nextX += 100;
+        log("Named Circle 'S1' added");
+      });
+
+      // --- Named Square ---
+      document.getElementById("btnSquare").addEventListener("click", () => {
+        const ns = new JdNamedSquare();
+        ns.configuration.position.x = nextX;
+        ns.configuration.position.y = 30;
+        ns.configuration.ray.x = 25;
+        ns.configuration.ray.y = 25;
+        ns.configuration.textColor = "white";
+        ns.init({ name: "S2", type: "state" });
+        nextX += 100;
+        log("Named Square 'S2' added");
+      });
+
+      // --- Genograph ---
+      document.getElementById("btnGenograph").addEventListener("click", () => {
+        const geno = new Genograph({ name: "family", type: "genealogy" });
+        geno.tree = [
+          { n: "Ivan", f: 2, m: 3, id: 0, s: "m" },
+          { n: "Mater", id: 3, s: "f", h: 2 },
+          { n: "Diane", f: 2, m: 3, id: 9, s: "f" },
+          { n: "Pater", id: 2, s: "m" },
+          { n: "Ilda", f: 4, id: 5, s: "f" },
+          { n: "Steph", h: 4, id: 6, s: "f" },
+          { n: "Gilles", f: 2, m: 3, id: 4, s: "m" },
+        ];
+        geno.sort();
+        geno.configure();
+        geno.draw();
+        log("Genograph 'family' drawn (" + geno.tree.length + " members)");
+      });
+
+      // Auto-draw a class on load to show something immediately
+      document.getElementById("btnClass").click();
     </script>
   </body>
 </html>

@@ -7,7 +7,7 @@
 */
 
 import { hasOwnProperty, isInt, isObject, spaceWords } from "../../../helpers/helper.js";
-import { lang } from "../../../language/en.js";
+import { getLang } from "../../../language/lang.js";
 import { jsmSpace } from "../../default/workspace.js";
 import { drawer } from "../drawer.js";
 
@@ -32,7 +32,7 @@ export class D_object {
   #actions = [];
   constructor() {
     if (this.constructor === D_object) {
-      throw (spaceWords(["D_object", lang.errors.abstractError], 1));
+      throw (spaceWords(["D_object", getLang().errors.abstractError], 1));
     }
   }
   get actions() {

@@ -9,7 +9,7 @@
 import { inArray, isBoolean, isInt, isNull } from "../../helpers/helper.js";
 import { jsmSpace } from "../default/workspace.js";
 
-class Drawer {
+export class Drawer {
   #editable = false;
   #canvas = null;
   #ctx = null;
@@ -21,15 +21,11 @@ class Drawer {
   #binaryLinkPossible = null;
   #linkedObjectAdded = null;
 
-  constructor() {
-    try {
-      this.canvas = document.getElementById("drawingSpace");
-      this.ctx = this.canvas.getContext("2d");
-      this.#binaryLinkPossible = new Event("binaryLinkPossible");
-      this.#linkedObjectAdded = new Event("linkedObjectAdded");
-    } catch (error) {
-      console.error(error);
-    }
+  constructor(canvasElement) {
+    this.canvas = canvasElement;
+    this.ctx = this.canvas.getContext("2d");
+    this.#binaryLinkPossible = new Event("binaryLinkPossible");
+    this.#linkedObjectAdded = new Event("linkedObjectAdded");
     this.init();
   }
   /* 
@@ -320,16 +316,7 @@ class Drawer {
   textWidth(text) {
     return this.ctx.measureText(text).width;
   }
-  /* 
 
-     */
-  drawObjects() {
-    this.objects.forEach((object) => {
-      if (loader != undefined) {
-        this.load(loader.paths.backbone + "structures/drawer/" + object.name);
-      }
-    });
-  }
   /*
     @name:drawAndSave
     @params:a; represent the action to call, p ; represent the parameters of the action
@@ -382,6 +369,7 @@ class Drawer {
         break;
       case "sst":
         this.ctx.strokeStyle = p.color;
+        break;
       case "lw":
         this.ctx.lineWidth = p.w;
         break;
@@ -413,4 +401,9 @@ class Drawer {
   }
 }
 
-export let drawer = new Drawer();
+export let drawer = null;
+
+export function initDrawer(canvasElement) {
+  drawer = new Drawer(canvasElement);
+  return drawer;
+}

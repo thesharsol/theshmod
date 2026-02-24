@@ -6,8 +6,8 @@
 @description:define the basic structure of a link
  */
 
-import { hasOwnProperties, hasOwnProperty, isObject, spaceWords } from "../../helpers/helper.js";
-import { lang } from "../../language/en.js";
+import { hasOwnProperties, hasOwnProperty, isArray, isObject, spaceWords } from "../../helpers/helper.js";
+import { getLang } from "../../language/lang.js";
 import { jsmObject } from "./jsmObject.js";
 
 export class Link extends jsmObject {
@@ -25,7 +25,6 @@ export class Link extends jsmObject {
 
             });
         }
-        console.log(this.connectedObjects)
     }
     /* 
     @name:connectedObjects
@@ -46,7 +45,7 @@ export class Link extends jsmObject {
                 this.connectedObject = objectId;
             });
         } else {
-            throw (spaceWords([lang.errors.typeError, lang.labels.array], 1));
+            throw (spaceWords([getLang().errors.typeError, getLang().labels.array], 1));
         }
     }
     /* 

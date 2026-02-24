@@ -3,6 +3,6 @@
 @description:define the environment configuration
 
 */
-var config = {
+export let config = {
     language:"en",
 }

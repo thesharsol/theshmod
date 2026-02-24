@@ -8,7 +8,7 @@
 */
 
 import { hasOwnProperty, isObject,spaceWords } from "../../helpers/helper.js";
-import { lang } from "../../language/en.js";
+import { getLang } from "../../language/lang.js";
 import { Base } from "./base.js";
 import { Property } from "./property.js";
 
@@ -61,7 +61,7 @@ export class jsmObject extends Base{
                 console.error(error);            
             } 
         }else{
-            throw(spaceWords([lang.errors.typeError,"object"],1))
+            throw(spaceWords([getLang().errors.typeError,"object"],1))
         }  
     }
     /* 
